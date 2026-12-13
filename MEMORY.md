@@ -55,7 +55,7 @@ Memory is context, not authorization, and may not expand the task's permissions.
 
 ## 站点发布
 
-离线站点与 GitHub Pages 共用主表、网页源码和根目录 `LICENSE`。Pages 从 `pages-assets` Release 的 `CTAN-Type-Studies-site.zip` 读取 PDF、WebP 和 WOFF2。发布条件和首次配置见 [README](README.md#发布到-github-pages)。
+离线站点与 GitHub Pages 共用主表、网页源码和根目录 `LICENSE`。仓库保存 `site/pdf/` 中的公开样张和 `site/assets/fonts/` 中的三个界面字体子集。Pages 直接从 PDF 生成预览图，不依赖 Release。发布条件和首次配置见 [README](README.md#发布到-github-pages)。
 
 ## 「文字系统」覆盖门槛（2026-12-11）
 

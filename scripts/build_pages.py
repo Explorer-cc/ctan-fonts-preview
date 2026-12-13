@@ -1,11 +1,10 @@
-"""Assemble GitHub Pages from this checkout and the offline site's binary assets."""
+"""Build GitHub Pages from the checked-in catalogue, public PDFs and UI subsets."""
 
 from __future__ import annotations
 
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
 
 if __package__:
     from . import build_site as site
@@ -15,8 +14,7 @@ else:
     from project_paths import OUTPUT, local_child
 
 
-def build(archive: ZipFile, dest: Path) -> None:
-    # Only the checkout supplies executable content. Never unpack the whole release.
+def build(dest: Path) -> None:
     assets = local_child(site.SITE, "assets")
     (dest / "assets").mkdir()
     site.copy_license(dest)
@@ -27,56 +25,42 @@ def build(archive: ZipFile, dest: Path) -> None:
     for page in (*dest.glob("*.html"), *(dest / "assets").glob("*")):
         site.check_public_text(page.read_text(encoding="utf-8"), page.name)
 
-    roots = {name.split("/", 1)[0] for name in archive.namelist()}
-    if len(roots) != 1:
-        raise ValueError("站点包应只含一个站点根目录")
-    root = roots.pop()
-    if sum(entry.file_size for entry in archive.infolist()) > 1_000_000_000:
-        raise ValueError("站点包解压后超过 GitHub Pages 的 1 GB 上限")
+    fonts = dest / "assets/fonts"
+    fonts.mkdir()
+    for style in site.PAGELLE_STYLES:
+        name = f"pagella-{style}.woff2"
+        source = local_child(site.UI_FONT_DIR, name)
+        with source.open("rb") as font:
+            if font.read(4) != b"wOF2":
+                raise ValueError(f"界面字体格式不符：{name}")
+        shutil.copyfile(source, fonts / name)
 
-    def copy_asset(folder: str, name: str, signature: bytes, offset: int = 0) -> None:
-        target = local_child(dest / folder, name)
-        with archive.open(f"{root}/{folder}/{name}") as source:
-            header = source.read(offset + len(signature))
-            if header[offset:] != signature:
-                raise ValueError(f"资源格式不符：{folder}/{name}")
-            with target.open("xb") as handle:
-                handle.write(header)
-                shutil.copyfileobj(source, handle)
-
-    pdf_dir = dest / "pdf"
-    pdf_dir.mkdir()
-    prefix = f"{root}/pdf/"
-    pdfs = {name[len(prefix):] for name in archive.namelist() if name.startswith(prefix) and name.endswith(".pdf")}
-    for name in pdfs:
-        copy_asset("pdf", name, b"%PDF-")
-
-    rows, stats = site.build_records(pdf_dir)
+    pdfs = {pdf.name for pdf in site.PDF_DIR.glob("*.pdf")}
+    rows, stats = site.build_records(site.PDF_DIR)
     if [row["id"] for row in rows] != list(range(1, 852)):
         raise ValueError("主表序号应为 1–851，且连续不重复")
     expected = {f"{row['key']}-{row['family']}.pdf" for row in rows}
     if pdfs != expected:
         raise ValueError(f"PDF 与主表不符，缺少：{sorted(expected - pdfs)}，多出：{sorted(pdfs - expected)}")
 
-    (dest / "specimens").mkdir()
+    pdf_dir = dest / "pdf"
+    pdf_dir.mkdir()
     for row in rows:
         if not row["pages"]:
             raise ValueError(f"样张没有页面：{row['key']}")
-        for page in range(1, row["pages"] + 1):
-            copy_asset("specimens", f"{row['key']}-{page}.webp", b"WEBP", 8)
+        name = f"{row['key']}-{row['family']}.pdf"
+        shutil.copyfile(local_child(site.PDF_DIR, name), pdf_dir / name)
 
-    (dest / "assets/fonts").mkdir()
-    for style in site.PAGELLE_STYLES:
-        copy_asset("assets/fonts", f"pagella-{style}.woff2", b"wOF2")
+    site.render_images(rows, pdf_dir=pdf_dir, image_dir=dest / "specimens")
     site.write_data(rows, stats, dest / "data")
     print(f"{len(pdfs)} PDFs, {sum(row['pages'] for row in rows)} previews")
 
 
 def main() -> None:
-    bundle = local_child(OUTPUT, "CTAN-Type-Studies-site.zip")
+    OUTPUT.mkdir(exist_ok=True)
     target = local_child(OUTPUT, "pages")
-    with ZipFile(bundle) as archive, TemporaryDirectory(dir=OUTPUT) as staging:
-        build(archive, Path(staging))
+    with TemporaryDirectory(dir=OUTPUT) as staging:
+        build(Path(staging))
         Path(staging).rename(target)
 
 

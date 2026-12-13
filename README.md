@@ -3,8 +3,8 @@
 这份[字体族清单](font_families_list.csv)收录了 838 个字体族名，共 851 条记录。可以按文字系统、造型风格、数学排版支持和字体许可筛选，再看样张和样式集对照。
 
 - **查数据**：下载 CSV，用表格软件打开。每行对应一种字体族和格式的组合。
-- **看样张**：解压完整站点包 `CTAN-Type-Studies-site.zip`，双击包内的 `index.html`。保留同级目录，不需要本地服务器。
-- **找字体**：在本机 `./font-library/` 下按序号查找。克隆仓库后，浏览完整站点还需要样张和预览图。
+- **看样张**：打开[字体样张网站](https://explorer-cc.github.io/ctan-fonts-preview/)，也可以直接查看仓库中的 [PDF](site/pdf/)。
+- **找字体**：维护者按序号在 `./font-library/` 下查找。仓库不包含完整字体库。
 
 项目原创代码和文档采用 [MIT 许可证](LICENSE)。字体和其他第三方材料的授权见[来源与许可](#来源与许可)。
 
@@ -25,7 +25,7 @@
 | `./font-library/` | 唯一的本地字体库，按主表逐行编号，完整保留 |
 | `site/` | 静态网站：`index.html` 总表与筛选、`font.html` 条目详情 |
 | `scripts/build_site.py` | 从主表和本机资源生成网页数据、样张 PDF、预览图、界面字体子集及许可证副本 |
-| `scripts/build_pages.py` | 用仓库源码、主表和 Release 附件构建并校验 `output/pages/` |
+| `scripts/build_pages.py` | 校验主表和公开样张，生成预览图并将站点打包到 `output/pages/` |
 | `.github/workflows/pages.yml` | 在 GitHub Actions 中校验站点并发布到 GitHub Pages |
 | `scripts/audit_scripts.py` | 只读取证：逐字体读 `cmap`，按覆盖门槛核对「文字系统」并输出审计报告，不改主表 |
 | `scripts/audit_licenses.py` | 对照主表与编号目录中字体的许可声明，输出 `output/许可证-交叉核对.csv`，不改主表 |
@@ -47,6 +47,15 @@
 
 ## 本地网站
 
+刚克隆仓库时，只需 Python 3.12 和两个依赖就能构建离线站点：
+
+```sh
+python -m pip install pypdfium2 Pillow
+python scripts/build_pages.py
+```
+
+双击 `output/pages/index.html` 即可浏览。再次构建前，先移走旧的 `output/pages/`。
+
 本地已有 `output/specimens/` 的样张 PDF 和 `font-library/770-TeX Gyre Pagella/` 的界面字体源文件时，在仓库根目录运行：
 
 ```sh
@@ -64,14 +73,11 @@ python scripts/build_site.py
 
 ## 发布到 GitHub Pages
 
-[发布工作流](.github/workflows/pages.yml)从当前提交读取网页源码、CSV 和 `LICENSE`。样张和界面字体由同一仓库的 GitHub Release 提供。工作流只从附件中读取 PDF、WebP 和 WOFF2，不采用包里的网页代码、数据或许可证副本。
+[发布工作流](.github/workflows/pages.yml)直接读取当前提交中的网页源码、CSV、`LICENSE`、`site/pdf/` 和 `site/assets/fonts/`。CI 逐页渲染预览图并生成网页数据，无需创建 Release 或上传压缩包。
 
-首次启用：
+首次启用时，在仓库的 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。发布前请确认样张、嵌入字体和界面字体子集允许公开分发。
 
-1. 公开仓库的 Release 附件可直接下载。发布前，确认样张、嵌入字体和界面字体子集允许公开分发。
-2. 在仓库的 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
-3. 创建并发布标签为 `pages-assets` 的 Release，附上 `output/CTAN-Type-Studies-site.zip`。压缩包中应只有一层站点根目录，内含 `pdf/`、`specimens/` 和 `assets/fonts/`。
-4. 首次推送创建 `main` 时，工作流会等候两分钟，供你发布 `pages-assets`。若附件就绪较晚，在 **Actions → GitHub Pages → Run workflow** 选择 `main` 重新运行。部署后工作流会检查首页、条目页、字体数据、PDF 和预览图，`github-pages` 环境会列出访问地址。
+部署后，工作流会检查首页、条目页、字体数据、PDF 和预览图。需要重新部署时，在 **Actions → GitHub Pages → Run workflow** 选择 `main`。
 
 ### 哪些改动会发布
 
@@ -80,9 +86,8 @@ python scripts/build_site.py
 | 向 `main` 推送主表、`LICENSE`、`site/`、站点构建脚本或工作流的改动 | 构建通过后自动发布 |
 | 向 `main` 提交涉及以上文件的拉取请求 | 只构建和校验，不发布 |
 | 只修改 README 等文档 | 不触发工作流 |
-| 只替换 Release 附件 | 需在 `main` 上手动运行工作流 |
 
-更新样张或界面字体后，先重新生成本地站点，再运行 `python -m zipfile -c output/CTAN-Type-Studies-site.zip site`。替换 `pages-assets` 中的同名附件后再发布。缺少对应 PDF、任一页预览图或界面字体时，工作流会停止，线上版本不变。
+更新样张后，运行 `python scripts/build_site.py`，提交 `site/pdf/` 中对应的 PDF。若重新生成了界面字体子集，一并提交 `site/assets/fonts/` 中的三个 WOFF2 文件。PDF 与主表不符、界面字体缺失或渲染失败时，工作流会停止，线上版本不变。
 
 在关联了远程仓库的工作目录中，可用 `gh run list --workflow pages.yml --limit 3` 查看最近的构建结果，用 `gh api 'repos/{owner}/{repo}/pages' --jq .html_url` 查询站点地址。
 

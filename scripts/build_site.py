@@ -122,13 +122,13 @@ def specimen_index(directory: Path = SPECIMEN_DIR) -> dict[str, Path]:
     return index
 
 
-def _specimen_path(row: dict) -> Path | None:
+def _specimen_path(row: dict, directory: Path = SPECIMEN_DIR) -> Path | None:
     key = row["specimen"]
-    pdf = local_child(SPECIMEN_DIR, f"{key}-{row['family']}.pdf")
+    pdf = local_child(directory, f"{key}-{row['family']}.pdf")
     if pdf.exists():
         return pdf
-    candidate = min(SPECIMEN_DIR.glob(f"{key}-*.pdf"), default=None)
-    return local_child(SPECIMEN_DIR, candidate.name) if candidate else None
+    candidate = min(directory.glob(f"{key}-*.pdf"), default=None)
+    return local_child(directory, candidate.name) if candidate else None
 
 
 def build_records(specimen_dir: Path = SPECIMEN_DIR) -> tuple[list[dict], dict]:
@@ -223,11 +223,14 @@ def summarise(rows: list[dict]) -> dict:
 # ------------------------------------------------------------ specimen images
 
 
-def render_images(rows: list[dict], limit: int | None = None) -> None:
+def render_images(
+    rows: list[dict], limit: int | None = None, *,
+    pdf_dir: Path = SPECIMEN_DIR, image_dir: Path = IMAGE_DIR,
+) -> None:
     import pypdfium2 as pdfium
     from PIL import Image
 
-    IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+    image_dir.mkdir(parents=True, exist_ok=True)
     scale = IMAGE_WIDTH / 595.276
 
     todo = [row for row in rows if row["specimen"]]
@@ -236,7 +239,7 @@ def render_images(rows: list[dict], limit: int | None = None) -> None:
 
     for done, row in enumerate(todo, 1):
         key = row["specimen"]
-        pdf_path = _specimen_path(row)
+        pdf_path = _specimen_path(row, pdf_dir)
         if pdf_path is None:
             continue
 
@@ -245,7 +248,7 @@ def render_images(rows: list[dict], limit: int | None = None) -> None:
         row["pages"] = page_count
         modified = pdf_path.stat().st_mtime_ns
         for page_index in range(page_count):
-            target = local_child(IMAGE_DIR, f"{key}-{page_index + 1}.webp")
+            target = local_child(image_dir, f"{key}-{page_index + 1}.webp")
             if target.exists():
                 cached = target.stat()
                 if cached.st_size and cached.st_mtime_ns >= modified:

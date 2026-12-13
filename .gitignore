@@ -6,8 +6,6 @@
 # 网站生成物（由 scripts/build_site.py 生成，不手工编辑）
 /site/data/
 /site/specimens/
-/site/pdf/
-/site/assets/fonts/
 /site/LICENSE.txt
 
 # 原始包、缓存和历史镜像（仅限仓库根目录）
@@ -43,6 +41,14 @@
 *.afm
 *.ofm
 *.mf
+
+# Pages 直接使用公开样张和界面字体子集，其余生成物不入库
+/site/pdf/*
+!/site/pdf/[0-9][0-9][0-9]-*.pdf
+/site/assets/fonts/*
+!/site/assets/fonts/pagella-regular.woff2
+!/site/assets/fonts/pagella-bold.woff2
+!/site/assets/fonts/pagella-italic.woff2
 
 # 本地技能包缓存
 .qoder/
