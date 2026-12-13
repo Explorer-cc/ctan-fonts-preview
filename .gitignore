@@ -1,0 +1,80 @@
+# 本机字体、样张和参考资料（仅限仓库根目录）
+/font-library/
+/output/
+/数学字体-v2.pdf
+
+# 网站生成物（由 scripts/build_site.py 生成，不手工编辑）
+/site/data/
+/site/specimens/
+/site/pdf/
+/site/assets/fonts/
+/site/LICENSE.txt
+
+# 原始包、缓存和历史镜像（仅限仓库根目录）
+/packages/
+/_downloads/
+/_probe/
+/archive/
+/_meta/
+/fontcatalogue-mirror/
+
+# 压缩包（任意目录）
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+*.bz2
+*.xz
+*.zst
+*.tgz
+
+# 字体文件及度量文件（任意目录）
+*.otf
+*.ttf
+*.ttc
+*.otc
+*.woff
+*.woff2
+*.pfb
+*.pfm
+*.tfm
+*.vf
+*.afm
+*.ofm
+*.mf
+
+# 本地技能包缓存
+.qoder/
+.loomy-skill-learned-*/
+
+# 下载与运行临时产物
+*.log
+*.err
+*.part
+*.tmp
+
+# Python / JavaScript 本地运行环境
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+coverage/
+
+# 本地密钥配置；示例配置可提交
+.env
+.env.*
+!.env.example
+
+# 编辑器和操作系统临时文件
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini

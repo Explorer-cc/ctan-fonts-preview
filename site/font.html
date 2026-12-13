@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字体条目 — CTAN Type Studies</title>
+<meta name="description" content="查看 OpenType 字体样张、字形特性、许可、CTAN 包页与字体资源。">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="entry">
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">CTAN</span>
+    <span class="brand-name">Type <em>Studies</em></span>
+  </a>
+  <nav class="nav">
+    <a href="index.html">字体总览</a>
+    <a href="index.html#about">数据说明</a>
+  </nav>
+  <div class="topbar-meta" id="topbar-meta"></div>
+</header>
+
+<main class="page entry">
+
+  <nav class="crumbs" id="crumbs">
+    <a href="index.html">字体总览</a>
+    <span class="sep">/</span>
+    <span id="crumb-no">No.</span>
+  </nav>
+
+  <header class="entry-head">
+    <div>
+      <div class="entry-no" id="entry-no"></div>
+      <h1 id="entry-title"></h1>
+      <div class="entry-sub" id="entry-sub"></div>
+    </div>
+    <div class="pager" id="pager"></div>
+  </header>
+
+  <div class="entry-grid">
+    <aside class="info" id="info">
+      <section><div class="sec-label"><span class="idx">01</span><span>概要</span><span class="rule"></span></div><dl class="facts" id="facts-overview"></dl></section>
+      <section><div class="sec-label"><span class="idx">02</span><span>名称表</span><span class="rule"></span></div><dl class="facts" id="facts-names"></dl></section>
+      <section><div class="sec-label"><span class="idx">03</span><span>来源与许可</span><span class="rule"></span></div><dl class="facts" id="facts-source"></dl></section>
+      <section><div class="sec-label"><span class="idx">04</span><span>OpenType 特性</span><span class="rule"></span></div><div id="facts-ot"></div></section>
+      <section><div class="sec-label"><span class="idx">05</span><span>字重与成员</span><span class="rule"></span></div><div id="facts-weights"></div></section>
+      <section><div class="sec-label"><span class="idx">06</span><span>字体资源</span><span class="rule"></span></div><dl class="facts" id="facts-resources"></dl></section>
+      <section><div class="sec-label"><span class="idx">07</span><span>全部 24 列</span><span class="rule"></span></div><div id="facts-raw"></div></section>
+    </aside>
+
+    <section class="viewer">
+      <div class="viewer-card">
+        <div class="viewer-bar">
+          <span class="viewer-title">样张 · Specimen</span>
+          <div class="viewer-tools">
+            <div class="seg-mini" id="view-mode" role="group" aria-label="预览方式">
+              <button type="button" data-mode="pdf" aria-pressed="true">PDF</button>
+              <button type="button" data-mode="image" aria-pressed="false">图像</button>
+            </div>
+            <a class="tool wide" id="open-pdf" target="_blank" rel="noopener">打开 PDF</a>
+          </div>
+        </div>
+        <div class="viewer-body" id="viewer-body">
+          <div class="pdf-shell" id="pdf-shell">
+            <object class="pdf-object" id="pdf-object" type="application/pdf" data="about:blank"
+                    aria-label="字体样张 PDF">
+              <div class="pdf-fallback" id="pdf-fallback">
+                <p>这个浏览器没有渲染内嵌 PDF，已切换为图像预览；点右上角「打开 PDF」可查看原文件。</p>
+              </div>
+            </object>
+          </div>
+          <div class="image-shell" id="image-shell" hidden></div>
+        </div>
+        <div class="viewer-foot">
+          <span id="specimen-caption"></span>
+          <span id="specimen-pages"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span>CTAN Type Studies · OpenType 字体目录</span>
+  </footer>
+</main>
+
+<noscript><p class="noscript-note">请启用 JavaScript 查看字体条目。</p></noscript>
+
+<script src="data/fonts.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

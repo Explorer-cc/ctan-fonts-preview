@@ -1,0 +1,84 @@
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: &site_inputs
+      - .github/workflows/pages.yml
+      - LICENSE
+      - font_families_list.csv
+      - scripts/build_pages.py
+      - scripts/build_site.py
+      - scripts/ctan_directories.json
+      - scripts/project_paths.py
+      - site/**
+  pull_request:
+    branches: [main]
+    paths: *site_inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Fetch specimen and UI assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # An empty repository needs its first branch before the asset release can be published.
+          if [[ "${{ github.event.created }}" == "true" ]]; then
+            for attempt in {1..24}; do
+              if gh release view pages-assets --repo "$GITHUB_REPOSITORY" \
+                --json isDraft,assets --jq '(.isDraft == false) and any(.assets[]; .name == "CTAN-Type-Studies-site.zip")' \
+                | grep -qx true; then break; fi
+              sleep 5
+            done
+          fi
+          gh release download pages-assets --repo "$GITHUB_REPOSITORY" \
+            --pattern CTAN-Type-Studies-site.zip --dir output
+      - name: Build and validate the catalogue
+        run: |
+          python -m pip install --only-binary=:all: pypdfium2==5.15.2
+          python scripts/build_pages.py
+          node --check output/pages/assets/app.js
+          node --check output/pages/data/fonts.js
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: output/pages
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+      - name: Check the published catalogue and specimen
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for path in '' 'font.html?id=5' data/fonts.js pdf/005-Acathist.pdf specimens/005-1.webp; do
+            curl --fail --silent --show-error --location --retry 4 --retry-all-errors \
+              --output /dev/null "${PAGE_URL%/}/$path"
+          done

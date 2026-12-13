@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字体总览 — CTAN Type Studies</title>
+<meta name="description" content="851 个 CTAN OpenType 字体条目的可筛选总表，含样张、字重、文字系统、数学能力与许可信息。">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="index">
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">CTAN</span>
+    <span class="brand-name">Type <em>Studies</em></span>
+  </a>
+  <nav class="nav">
+    <a href="index.html" aria-current="page">字体总览</a>
+    <a href="#about">数据说明</a>
+  </nav>
+  <div class="topbar-meta" id="topbar-meta"></div>
+</header>
+
+<main class="page">
+
+  <div class="rule-row">
+    <span class="teal">Font catalogue / specimen archive</span>
+    <span>No. 001—851 · OTF &amp; TTF</span>
+  </div>
+
+  <section class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-copy">
+        <h1>字体总览</h1>
+        <p class="h1-sub">A catalogue of 851 OpenType faces</p>
+        <p class="lede">
+          收录来自 CTAN、TeX&nbsp;Live、TLContrib 与 LaTeX Font Catalogue 的 <b>851 个 OpenType 字体条目</b>。
+          按文字系统、造型风格、字重和许可筛选，点击字体名称查看样张、字体特性和公开来源。
+        </p>
+        <div class="hero-stats" id="hero-stats"></div>
+      </div>
+      <div class="sheet-stack" aria-hidden="true">
+        <figure class="s1">
+          <img src="specimens/010-1.webp" alt="">
+          <figcaption><span>No. 010</span><span>AePagella</span></figcaption>
+        </figure>
+        <figure class="s2">
+          <img src="specimens/031-1.webp" alt="">
+          <figcaption><span>No. 031</span><span>文鼎ＰＬ中楷</span></figcaption>
+        </figure>
+        <figure class="s3">
+          <img src="specimens/046-1.webp" alt="">
+          <figcaption><span>No. 046</span><span>Awami Nastaliq</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="filters" id="filters">
+    <div class="filter-top">
+      <div class="search">
+        <span class="icon" aria-hidden="true">⌕</span>
+        <label class="sr-only" for="q">搜索字体</label>
+        <input id="q" type="search" placeholder="搜索字体族、全名、宏包、成员字体…" autocomplete="off" spellcheck="false">
+        <kbd>/</kbd>
+      </div>
+
+      <span class="seg-cap">格式</span>
+      <div class="seg" id="seg-format" role="group" aria-label="按格式筛选"></div>
+      <span class="seg-cap">数学</span>
+      <div class="seg" id="seg-math" role="group" aria-label="按数学字体筛选"></div>
+
+      <div class="select">
+        <label class="sr-only" for="sort">排序</label>
+        <select id="sort">
+          <option value="id-asc">按序号 · 1 → 851</option>
+          <option value="family-asc">按族名 · A → Z</option>
+          <option value="weights-desc">按字重数 · 多 → 少</option>
+          <option value="package-asc">按宏包名 · A → Z</option>
+        </select>
+      </div>
+
+      <button class="more-toggle" id="more-toggle" aria-expanded="false" aria-controls="filter-more">
+        更多筛选 <span class="chev">▾</span>
+      </button>
+    </div>
+
+    <div class="filter-row">
+      <span class="filter-label">造型风格</span>
+      <div class="chips" id="chips-style"></div>
+    </div>
+
+    <div class="filter-row">
+      <span class="filter-label">文字系统</span>
+      <div class="chips" id="chips-script"></div>
+    </div>
+
+    <div class="filter-more" id="filter-more">
+      <div class="filter-row">
+        <span class="filter-label">字宽模式</span>
+        <div class="chips" id="chips-width"></div>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">CJK 分类</span>
+        <div class="chips" id="chips-cjk"></div>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">许可证</span>
+        <div class="select"><select id="lic"></select></div>
+        <span class="filter-label" style="flex:0 0 auto">字重</span>
+        <div class="select"><select id="weights"></select></div>
+        <button class="chip" id="ss-only" aria-pressed="false">含样式集 ssNN</button>
+        <button class="chip" id="math-only" aria-pressed="false">只看数学字体</button>
+      </div>
+    </div>
+
+    <div class="filter-foot">
+      <span class="result-count" id="result-count"></span>
+      <div class="active-filters" id="active-filters"></div>
+      <a class="random" href="#" id="random">随便看看 →</a>
+      <button class="reset" id="reset">清除全部筛选</button>
+    </div>
+  </section>
+
+  <section class="table-wrap">
+    <table class="list" id="list">
+      <thead>
+        <tr>
+          <th class="col-no sortable" data-sort="id" scope="col">No.<span class="arrow">↑</span></th>
+          <th class="sortable" data-sort="family" scope="col">字体族名 / 子族<span class="arrow">↑</span></th>
+          <th class="col-format" scope="col">格式</th>
+          <th class="col-style" scope="col">造型风格</th>
+          <th class="col-scripts" scope="col">文字系统</th>
+          <th class="col-weight sortable" data-sort="weights" scope="col">字重<span class="arrow">↓</span></th>
+          <th class="col-lic" scope="col">许可</th>
+          <th class="col-go" scope="col"><span class="sr-only">条目</span></th>
+        </tr>
+      </thead>
+      <tbody id="list-body"></tbody>
+    </table>
+    <div class="load-more" id="load-more" hidden>
+      <button type="button" id="load-more-btn">加载更多</button>
+    </div>
+    <div class="empty" id="empty" hidden>
+      <span class="serif">没有匹配的字体</span>
+      试着去掉一两个条件，或者换一个关键词。
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div>
+      <h2>数据说明</h2>
+      <p>目录收录 838 个字体族，共 851 个条目。同一字体族的 OTF 与 TTF 分开列出。这里只收录现代 OpenType 字体，不包括 Type1、Metafont 等旧格式。</p>
+      <p>人工或 AI 逐行判定数学字体、文字系统、造型风格、CJK 分类、字宽模式和许可证。样张用 LuaLaTeX 排版，预览图取自 PDF 首页。</p>
+    </div>
+    <div class="notes">
+      <div class="note">
+        <h3>格式口径</h3>
+        <p>按文件头签名判定 OTF / TTF，不看扩展名；TTC 不解包，按 face 拆行并记作 TTF。</p>
+      </div>
+      <div class="note">
+        <h3>数学字体</h3>
+        <p>以该 face 自己的 MATH 表为准：可伸展字形计数均大于 0 才算；只带 MATH 常量的正文 face 记为「否」。</p>
+      </div>
+      <div class="note">
+        <h3>文字系统</h3>
+        <p>逐成员读 cmap 有效映射，按 UCD Script 归并成 13 个粗标签，多选并列。</p>
+      </div>
+      <div class="note">
+        <h3>宏包名</h3>
+        <p>「包名」是可填进 <code>\usepackage{…}</code> 的宏包名，取自包内 <code>.sty</code>；纯字体包留空。</p>
+      </div>
+      <div class="note">
+        <h3>字重</h3>
+        <p>先读 name ID 17，缺失时改读 ID 2。去掉斜体和字宽标记后匹配字重词表，按字重列表统计档数。</p>
+      </div>
+      <div class="note">
+        <h3>字体与网站许可</h3>
+        <p>清单记录各字体的许可。网站源码采用 <a href="LICENSE.txt">MIT 许可证</a>，不改变字体的使用和分发条件。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>CTAN Type Studies · OpenType 字体目录</span>
+  </footer>
+</main>
+
+<div class="preview" id="preview" aria-hidden="true">
+  <img class="shot" id="preview-img" alt="">
+  <div class="cap"><b id="preview-name"></b><span id="preview-no"></span></div>
+</div>
+
+<noscript><p class="noscript-note">请启用 JavaScript 查看字体总表。</p></noscript>
+
+<script src="data/fonts.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
