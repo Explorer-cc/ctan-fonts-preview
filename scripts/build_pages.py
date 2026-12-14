@@ -14,13 +14,13 @@ else:
     from project_paths import OUTPUT, local_child
 
 
-def build(dest: Path) -> None:
+def copy_site_assets(dest: Path) -> None:
     assets = local_child(site.SITE, "assets")
     (dest / "assets").mkdir()
     site.copy_license(dest)
-    for name in ("index.html", "font.html"):
+    for name in ("index.html", "font.html", "about.html"):
         shutil.copyfile(local_child(site.SITE, name), dest / name)
-    for name in ("app.js", "site.css", "favicon.svg"):
+    for name in ("app.js", "columns.js", "site.css", "favicon.svg"):
         shutil.copyfile(local_child(assets, name), dest / "assets" / name)
     for page in (*dest.glob("*.html"), *(dest / "assets").glob("*")):
         site.check_public_text(page.read_text(encoding="utf-8"), page.name)
@@ -35,6 +35,9 @@ def build(dest: Path) -> None:
                 raise ValueError(f"界面字体格式不符：{name}")
         shutil.copyfile(source, fonts / name)
 
+
+def build(dest: Path) -> None:
+    copy_site_assets(dest)
     pdfs = {pdf.name for pdf in site.PDF_DIR.glob("*.pdf")}
     rows, stats = site.build_records(site.PDF_DIR)
     if [row["id"] for row in rows] != list(range(1, 852)):

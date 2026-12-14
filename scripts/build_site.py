@@ -10,8 +10,7 @@ This script only *derives* things from it:
 * ``site/assets/fonts/``   -- subset WOFF2 of TeX Gyre Pagella for the UI chrome
 * ``site/LICENSE.txt``    -- MIT notice for the site's source code
 
-Hand written files (index.html, font.html, assets/site.css, assets/app.js)
-are never touched.
+Hand-written HTML, CSS and JavaScript under site/ are never touched.
 
 Usage::
 

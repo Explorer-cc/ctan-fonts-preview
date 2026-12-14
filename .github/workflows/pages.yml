@@ -39,6 +39,7 @@ jobs:
           python -m pip install --only-binary=:all: pypdfium2==5.15.2 Pillow==12.0.0
           python scripts/build_pages.py
           node --check output/pages/assets/app.js
+          node --check output/pages/assets/columns.js
           node --check output/pages/data/fonts.js
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
@@ -63,7 +64,7 @@ jobs:
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          for path in '' 'font.html?id=5' data/fonts.js pdf/005-Acathist.pdf specimens/005-1.webp; do
+          for path in '' 'font.html?id=5' about.html assets/columns.js data/fonts.js pdf/005-Acathist.pdf specimens/005-1.webp; do
             curl --fail --silent --show-error --location --retry 4 --retry-all-errors \
               --output /dev/null "${PAGE_URL%/}/$path"
           done

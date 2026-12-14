@@ -23,7 +23,7 @@
 | --- | --- |
 | `font_families_list.csv` | 唯一维护的字体族主表 |
 | `./font-library/` | 唯一的本地字体库，按主表逐行编号，完整保留 |
-| `site/` | 静态网站：`index.html` 总表与筛选、`font.html` 条目详情 |
+| `site/` | 静态网站：`index.html` 总表与筛选、`font.html` 条目详情、`about.html` 数据说明 |
 | `scripts/build_site.py` | 从主表和本机资源生成网页数据、样张 PDF、预览图、界面字体子集及许可证副本 |
 | `scripts/build_pages.py` | 校验主表和公开样张，生成预览图并将站点打包到 `output/pages/` |
 | `.github/workflows/pages.yml` | 在 GitHub Actions 中校验站点并发布到 GitHub Pages |
@@ -64,6 +64,8 @@ python scripts/build_site.py
 ```
 
 双击 `site/index.html` 打开首页。悬停在某一行可预览样张，点击进入条目页。按 ← 或 → 切换字体。浏览器无法显示内嵌 PDF 时，可切换到「图像」模式。
+
+首页筛选项和条目页「全部 24 列」的问号可悬停或点按，查看各列的含义和分类依据。点击顶部「数据说明」可在新标签页查阅全部 24 列，按目录跳转到任一列。
 
 条目页的「字体资源」列出 CTAN 包页、目录和可用的发行包链接。网页的第 22 列只保留字体文件名或 `texmf-dist` 下的相对位置，主表原值不变。新增 CTAN 包时，从 [CTAN 包信息](https://ctan.org/help/json/2.0/pkg) 的 `ctan.path` 取得目录，补入 `scripts/ctan_directories.json`。不要用 LaTeX 宏包名推测目录。
 

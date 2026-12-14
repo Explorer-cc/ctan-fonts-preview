@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据说明 — CTAN Type Studies</title>
+<meta name="description" content="逐列查阅 CTAN 字体目录的 24 个字段，了解名称来源、文字覆盖门槛、数学字体判据、字体授权和字重统计方式。">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="about">
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">CTAN</span>
+    <span class="brand-name">Type <em>Studies</em></span>
+  </a>
+  <nav class="nav">
+    <a href="index.html">字体总览</a>
+    <a href="about.html" aria-current="page">数据说明</a>
+  </nav>
+  <div class="topbar-meta">OpenType · 24 列</div>
+</header>
+
+<main class="page guide">
+  <header class="masthead guide-head">
+    <div>
+      <h1>数据说明</h1>
+      <p class="h1-sub" lang="en">Catalogue field guide</p>
+    </div>
+    <div class="guide-intro">
+      <p>目录按字体族和格式收录现代 OpenType 字体。同一族的 OTF 和 TTF 分列。下方 24 列的顺序与字体条目页一致，表中的“—”表示该项不适用或没有可用记录。</p>
+      <p>分类由人工或 AI 逐条核对。筛选时，同一栏选多项，符合任一项即可；不同栏的条件须同时满足。样张用 LuaLaTeX 排版，预览图取自 PDF 首页。</p>
+    </div>
+  </header>
+
+  <div class="guide-layout">
+    <nav class="guide-index" id="field-index" aria-label="列名目录"></nav>
+    <div class="guide-fields" id="guide-fields"></div>
+  </div>
+  <noscript><p class="noscript-note">请启用 JavaScript 查看完整的 24 列说明。</p></noscript>
+
+  <footer class="foot">
+    <span>CTAN Type Studies · OpenType 字体目录</span>
+    <a href="LICENSE.txt">网站源码 · MIT 许可证</a>
+  </footer>
+</main>
+
+<script src="assets/columns.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

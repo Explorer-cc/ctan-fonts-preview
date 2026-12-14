@@ -4,6 +4,14 @@
 (function () {
   "use strict";
 
+  var columns = window.CTAN_COLUMNS;
+  var fields = Object.keys(columns);
+  var page = document.body.dataset.page;
+  if (page === "about") {
+    initGuide();
+    return;
+  }
+
   var DATA = window.CTAN_DATA;
   if (!DATA) return;
 
@@ -153,6 +161,106 @@
       button.textContent = "复制失败";
     });
   });
+
+  /* ----------------------------------------------- column descriptions */
+
+  function fieldDescription(field) {
+    return "<p>" + esc(field.meaning) + "</p>" + field.rules.map(function (rule) {
+      var dot = rule[2] ? '<span class="lic-dot ' + rule[2] + '"></span>' : "";
+      return "<p><b>" + dot + esc(rule[0]) + "</b>" + esc(rule[1]) + "</p>";
+    }).join("");
+  }
+
+  function initGuide() {
+    var links = "";
+    var sections = "";
+    fields.forEach(function (key, i) {
+      var field = columns[key];
+      var heading = "<span>" + String(i + 1).padStart(2, "0") + "</span>" + esc(field.label);
+      if (field.group) links += '<strong>' + esc(field.group) + '</strong>';
+      links += '<a href="#field-' + key + '">' + heading + '</a>';
+      sections += '<section id="field-' + key + '"><header><h2>' + heading + '</h2>' +
+        '<a href="#field-index">返回目录 ↑</a></header>' + fieldDescription(field) + '</section>';
+    });
+    document.getElementById("field-index").innerHTML = links;
+    document.getElementById("guide-fields").innerHTML = sections;
+  }
+
+  function initHelp() {
+    var activeHelp = null;
+    var pinned = false;
+
+    function closeHelp() {
+      if (!activeHelp) return;
+      activeHelp.querySelector("button").setAttribute("aria-expanded", "false");
+      activeHelp.querySelector(".help-tip").hidden = true;
+      activeHelp = null;
+      pinned = false;
+    }
+
+    function showHelp(help) {
+      if (activeHelp === help) return;
+      closeHelp();
+      activeHelp = help;
+      var button = help.querySelector("button");
+      var tip = help.querySelector(".help-tip");
+      button.setAttribute("aria-expanded", "true");
+
+      // Measure before opening: an unpositioned panel can enlarge the mobile viewport.
+      var rect = button.getBoundingClientRect();
+      var top = document.querySelector(".topbar").getBoundingClientRect().bottom + 8;
+      var bottom = window.innerHeight - 12;
+      tip.hidden = false;
+      var right = document.documentElement.clientWidth - tip.offsetWidth - 12;
+      if (rect.right <= right) {
+        tip.style.maxHeight = (bottom - top) + "px";
+        tip.style.left = "100%";
+        tip.style.top = (Math.max(top, Math.min(rect.top - 12, bottom - tip.offsetHeight)) - rect.top) + "px";
+      } else {
+        var above = rect.top - top;
+        var below = bottom - rect.bottom;
+        tip.style.maxHeight = Math.max(above, below) + "px";
+        tip.style.left = (Math.min(rect.left, right) - rect.left) + "px";
+        var height = tip.offsetHeight;
+        tip.style.top = below >= height || below >= above ? "100%" : -height + "px";
+      }
+    }
+
+    document.querySelectorAll("[data-column]").forEach(function (label) {
+      var key = label.dataset.column;
+      var help = document.createElement("div");
+      help.className = "help";
+      help.innerHTML = '<button type="button" aria-label="' + esc(label.textContent) + '说明" ' +
+        'aria-describedby="help-' + key + '" aria-expanded="false">?</button>' +
+        '<div class="help-tip" id="help-' + key + '" role="tooltip" hidden>' +
+        fieldDescription(columns[key]) + '</div>';
+      label.appendChild(help);
+      var button = help.querySelector("button");
+      help.addEventListener("pointerenter", function (event) {
+        if (event.pointerType !== "touch") showHelp(help);
+      });
+      help.addEventListener("pointerleave", function (event) {
+        if (activeHelp === help && event.pointerType !== "touch" && !pinned && !button.matches(":focus-visible")) closeHelp();
+      });
+      button.addEventListener("focus", function () {
+        if (button.matches(":focus-visible")) showHelp(help);
+      });
+      button.addEventListener("click", function () {
+        if (activeHelp === help && pinned) return closeHelp();
+        showHelp(help);
+        pinned = true;
+      });
+    });
+    function dismissOutsideHelp(event) {
+      if (activeHelp && !activeHelp.contains(event.target)) closeHelp();
+    }
+    document.addEventListener("pointerdown", dismissOutsideHelp);
+    document.addEventListener("focusin", dismissOutsideHelp);
+    window.addEventListener("resize", closeHelp);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeHelp();
+    });
+  }
 
   /* ------------------------------------------------------------ index */
 
@@ -899,35 +1007,13 @@
     info.factsResources.innerHTML = resources;
 
     // 07 public fields
-    var RAW = [
-      ["序号", row.id],
-      ["字体族名", row.family],
-      ["字体子族名", row.subfamily],
-      ["全名", row.fullName],
-      ["PostScript 名", row.psName],
-      ["排版族名", row.typoFamily],
-      ["兼容全名（Mac）", row.compatFull],
-      ["Family Name", row.familyNames.join("; ")],
-      ["包名", row.package],
-      ["格式", row.format],
-      ["字形技术", row.outlines.join("; ")],
-      ["是否数学字体", row.math],
-      ["文字系统", row.scripts.join("; ")],
-      ["造型风格", row.style],
-      ["CJK分类", row.cjk.join("; ")],
-      ["字宽模式", row.width],
-      ["支持的OpenType特性", row.features.join("; ")],
-      ["样式集", row.stylesets.join("; ")],
-      ["字体的开源许可证", row.license],
-      ["成员字体名称", row.members.join("; ")],
-      ["公开来源", row.sources.join(", ")],
-      ["字体文件", row.files.join("; ")],
-      ["字重数", row.weightCount],
-      ["字重列表", row.weights.join(", ")]
-    ];
     info.factsRaw.innerHTML = '<details class="raw"><summary>展开全部 24 列</summary><table class="raw-table"><tbody>' +
-      RAW.map(function (pair) {
-        return "<tr><th>" + esc(pair[0]) + "</th><td>" + (pair[1] === "" || pair[1] == null ? "—" : esc(pair[1])) + "</td></tr>";
+      fields.map(function (key) {
+        var field = columns[key];
+        var value = row[key];
+        if (Array.isArray(value)) value = value.join(field.separator || "; ");
+        return '<tr><th scope="row"><div class="raw-label" data-column="' + key + '"><span>' +
+          esc(field.label) + '</span></div></th><td>' + (value === "" || value == null ? "—" : esc(value)) + "</td></tr>";
       }).join("") + "</tbody></table></details>";
 
     // clamp toggles
@@ -1030,6 +1116,7 @@
     });
   }
 
-  if (document.body.getAttribute("data-page") === "index") initIndex();
+  if (page === "index") initIndex();
   else initEntry();
+  initHelp();
 })();

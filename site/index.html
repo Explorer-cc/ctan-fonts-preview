@@ -17,7 +17,7 @@
   </a>
   <nav class="nav">
     <a href="index.html" aria-current="page">字体总览</a>
-    <a href="#about">数据说明</a>
+    <a href="about.html" target="_blank" rel="noopener">数据说明</a>
   </nav>
   <div class="topbar-meta" id="topbar-meta"></div>
 </header>
@@ -87,26 +87,26 @@
     </div>
 
     <div class="filter-row">
-      <span class="filter-label">造型风格</span>
+      <div class="filter-label" data-column="style">造型风格</div>
       <div class="chips" id="chips-style"></div>
     </div>
 
     <div class="filter-row">
-      <span class="filter-label">文字系统</span>
+      <div class="filter-label" data-column="scripts">文字系统</div>
       <div class="chips" id="chips-script"></div>
     </div>
 
     <div class="filter-more" id="filter-more">
       <div class="filter-row">
-        <span class="filter-label">字宽模式</span>
+        <div class="filter-label" data-column="width">字宽模式</div>
         <div class="chips" id="chips-width"></div>
       </div>
       <div class="filter-row">
-        <span class="filter-label">CJK 分类</span>
+        <div class="filter-label" data-column="cjk">CJK 分类</div>
         <div class="chips" id="chips-cjk"></div>
       </div>
       <div class="filter-row">
-        <span class="filter-label">许可证</span>
+        <div class="filter-label" data-column="license"><label for="lic">许可证</label></div>
         <div class="select"><select id="lic"></select></div>
         <span class="filter-label" style="flex:0 0 auto">字重</span>
         <div class="select"><select id="weights"></select></div>
@@ -147,42 +147,9 @@
     </div>
   </section>
 
-  <section class="about" id="about">
-    <div>
-      <h2>数据说明</h2>
-      <p>目录收录 838 个字体族，共 851 个条目。同一字体族的 OTF 与 TTF 分开列出。这里只收录现代 OpenType 字体，不包括 Type1、Metafont 等旧格式。</p>
-      <p>人工或 AI 逐行判定数学字体、文字系统、造型风格、CJK 分类、字宽模式和许可证。样张用 LuaLaTeX 排版，预览图取自 PDF 首页。</p>
-    </div>
-    <div class="notes">
-      <div class="note">
-        <h3>格式口径</h3>
-        <p>按文件头签名判定 OTF / TTF，不看扩展名；TTC 不解包，按 face 拆行并记作 TTF。</p>
-      </div>
-      <div class="note">
-        <h3>数学字体</h3>
-        <p>至少有一个成员的 OpenType MATH 表有效，且纵向、横向可伸展字形数都大于 0，才算数学字体。</p>
-      </div>
-      <div class="note">
-        <h3>文字系统</h3>
-        <p>逐成员读 cmap 有效映射，按 UCD Script 归并成 13 个粗标签，多选并列。</p>
-      </div>
-      <div class="note">
-        <h3>宏包名</h3>
-        <p>「包名」是可填进 <code>\usepackage{…}</code> 的宏包名，取自包内 <code>.sty</code>；纯字体包留空。</p>
-      </div>
-      <div class="note">
-        <h3>字重</h3>
-        <p>先读 name ID 17，缺失时改读 ID 2。去掉斜体和字宽标记后匹配字重词表，按字重列表统计档数。</p>
-      </div>
-      <div class="note">
-        <h3>字体与网站许可</h3>
-        <p>清单记录各字体的许可。网站源码采用 <a href="LICENSE.txt">MIT 许可证</a>，不改变字体的使用和分发条件。</p>
-      </div>
-    </div>
-  </section>
-
   <footer class="foot">
     <span>CTAN Type Studies · OpenType 字体目录</span>
+    <a href="LICENSE.txt">网站源码 · MIT 许可证</a>
   </footer>
 </main>
 
@@ -194,6 +161,7 @@
 <noscript><p class="noscript-note">请启用 JavaScript 查看字体总表。</p></noscript>
 
 <script src="data/fonts.js"></script>
+<script src="assets/columns.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
