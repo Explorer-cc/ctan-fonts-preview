@@ -936,6 +936,24 @@ button.tag:hover { background: var(--teal-wash); border-color: #c3d6d9; color: v
 }
 .facts dt:first-of-type, .facts dt:first-of-type + dd { border-top: 0; padding-top: 0; }
 .facts dd.mono { font-family: var(--mono); font-size: 11.5px; }
+
+#facts-names { grid-template-columns: min(200px, 50vw) minmax(0, 1fr); }
+.name-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 7px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+.name-label [lang="en"] { color: var(--teal); font-size: 11px; }
+.name-label small {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 2px;
+}
+
 .lic-kind {
   font-size: 9.5px;
   letter-spacing: .06em;

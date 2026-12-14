@@ -731,9 +731,26 @@
       factsRaw: document.getElementById("facts-raw")
     };
 
+    var nameTerms = {
+      "字体族名": ["Font Family name", "目录归并"],
+      "字体子族名": ["Font Subfamily name", "name ID 2"],
+      "全名": ["Full font name", "name ID 4"],
+      "PostScript 名": ["PostScript name", "name ID 6"],
+      "排版族名": ["Typographic Family name", "name ID 16"],
+      "Mac 兼容全名": ["Compatible Full", "name ID 18 · Macintosh only"],
+      "成员族名": ["Typographic Family name", "缺少 ID 16 时取 Font Family name · ID 1"]
+    };
+
+    function fieldLabel(label) {
+      var term = nameTerms[label];
+      if (!term) return esc(label);
+      return '<span class="name-label">' + esc(label) + ' <span lang="en">' + esc(term[0]) +
+        '</span><small>' + esc(term[1]) + '</small></span>';
+    }
+
     function kv(label, value, options) {
       var opts = options || {};
-      return "<dt>" + label + "</dt><dd" + (opts.mono ? ' class="mono"' : "") + ">" + value + "</dd>";
+      return "<dt>" + fieldLabel(label) + "</dt><dd" + (opts.mono ? ' class="mono"' : "") + ">" + value + "</dd>";
     }
 
     function link(url, label, text) {
@@ -814,7 +831,7 @@
     names += kv("PostScript 名", row.psName ? esc(row.psName) + copyButton(row.psName) : "—", { mono: !!row.psName });
     names += kv("排版族名", row.typoFamily ? esc(row.typoFamily) : "—");
     names += kv("Mac 兼容全名", clampText(row.compatFull));
-    names += kv("Family Name", row.familyNames.length ? esc(row.familyNames.join("; ")) : "—");
+    names += kv("成员族名", row.familyNames.length ? esc(row.familyNames.join("; ")) : "—");
     info.factsNames.innerHTML = names;
 
     // 03 source & license
