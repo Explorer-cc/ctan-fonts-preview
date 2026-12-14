@@ -43,7 +43,7 @@ Memory is context, not authorization, and may not expand the task's permissions.
 - 2026-12-09 第 392 行 JI2Text 的「字形技术」由 `未知` 改为 `CFF 轮廓`：表目录有 `CFF `、无 `glyf`/`CFF2`。该行本机字体 `HEJI2Text.otf` 已损坏（文件 56515 字节，`hmtx` 声明到 56628 字节；`cmap` 表头 version=3、numTables=0；`CFF` 表头 major=4；`name` 表只有 Mac 平台记录且塞满版权文本），因此「文字系统」「字宽模式」按 `classification.md` 第二节与第七节保持 `未知`，「全名」「PostScript 名」留空（无 name ID 4/6），「兼容全名（Mac）」保留坏 name 表的原始文本。
 - 2026-12-09 第 720 行 RIT Uroob 的「字体子族名」为空属原始数据：其 name ID 2 只含一个换行符，不补写推测值。
 - 2026-12-09 「支持的OpenType特性」列的畸形标签统一去掉首尾空格：字体里真实存在的 ` RQD`（8 行）与 `sup `（erewhon 1 行，来自 `Erewhon-Italic.otf`）分别记为 `RQD`、`sup`，避免 `; ` 分隔产生歧义。
-- 2026-12-09 `columns.md` 计数与数据对齐：字体族名 838、排版族名 605、兼容全名（Mac）759、包名 486 有值 / 242 个不同值、是否数学字体 48 / 795 / 8、造型风格衬线体 232 / 无衬线体 261、CJK分类留空 805、字形技术 CFF 578 / TrueType 260；数据维护表的列号由 25、26 改为 23、24；「网页表格」改为「本地预览表格」；各文档里指向已删除归档的“可回填／可回退”表述统一改为已删除。
+- 2026-12-09 `columns.md` 计数与当时的数据对齐：字体族名 838、排版族名 605、兼容全名（Mac）759、包名 486 有值 / 242 个不同值、造型风格衬线体 232 / 无衬线体 261、CJK分类留空 805、字形技术 CFF 578 / TrueType 260；数据维护表的列号由 25、26 改为 23、24；「网页表格」改为「本地预览表格」；各文档里指向已删除归档的“可回填／可回退”表述统一改为已删除。
 - 2026-12-11 重建展示站点：`site/` 改为静态站点（`index.html` 总表 + `font.html?id=N` 条目），资源由新增的 `scripts/build_site.py` 从 `font_families_list.csv` 与 `output/specimens/` 生成——`site/data/fonts.js`（851 条记录、内嵌 JS 便于 `file://` 打开）、`site/specimens/NNN-1.webp`（1,084 张，1100px 宽 q72，约 61 MB）、`site/assets/fonts/pagella-*.woff2`（TeX Gyre Pagella 子集）。界面约定：筛选条置于表格上方（格式、数学、造型风格、文字系统、字宽、CJK、许可、字重、含样式集），表格仅七列（序号、字体族名、格式、造型风格、文字系统、字重、许可），行悬停预览样张；条目页左列七节信息（含全部 24 列原始值）、右列可翻页/缩放的样张。筛选状态写入 URL 参数。2026-12-09 那条「展示站点整体删除、新界面暂无约定」作废。
 - 2026-12-14 删除 `archive/` 中的旧站原型、文字系统核对脚本和中间报告。
 
@@ -69,3 +69,13 @@ Memory is context, not authorization, and may not expand the task's permissions.
 - 以下数字来自当时对字体声明、包内许可文件和发行包信息的交叉核对。现在 `scripts/audit_licenses.py` 只把主表与 `./font-library/` 内的字体声明对照，结果写入 `output/许可证-交叉核对.csv`，不改主表。未识别出声明时列为「本地证据不足」，不再查询包内文件或发行包数据库。
 - 851 行中：522 行与字体声明一致，9 行由包内 `fonts/LICENSE.OFL` 支撑（lilyglyphs 的 Emmentaler 系列，字体里残留的是上游 LilyPond 的 GPL 声明），316 行字体本身没有任何许可声明，4 行曾提示「疑似继承包许可」。
 - 4 行逐条核实：`392 JI2Text` 的 name 表载有 Bravura 的 OFL 原文，但 `helmholtz-ellis-ji-notation` 的 README 明确写着 HEJI2Text.otf 用 CC BY 4.0，保留现值的 CC BY 4.0；`767 TeX Gyre DejaVu Math` 的 name 表只留上游 DejaVu 声明、包内 README 明确 GUST，保留 GUST；`838 Waree` 等 TLWG 字体 name 表内嵌 Bitstream Vera 文本，发行包 `COPYING` 为 GPL，维持 GPL 2.0+；`462 Luciole` 四个 TTF 均声明 CC BY 4.0，主表原记 SIL OFL，已改为 `CC BY 4.0`（同包 `463 Luciole Math` 的两个 OTF 确实声明 OFL-1.1，同族按 face 分别取值，不做族内统一）。
+
+## 数学字体判定
+
+第 12 列只分「是」和「否」。按[数学用途判据](classification.md#三数学用途)逐成员核对后，35 条为「是」，816 条为「否」。`ssty` 只作为 OpenType 特性保留。下列条目均记为「否」：
+
+- 269、270、271、279、281、285、293、549：有 `ssty`，没有 `MATH` 表。
+- 007–011、493、531、532：有 `MATH` 表的成员纵向和横向计数均为 0。
+- 453、457–460：有纵向可伸展字形，横向计数为 0。Linux Libertine O 的纵向计数为 3，Logix 为 73，Logix Mono 为 69。
+
+同一 TTC 的成员分别判定。041 Asana 的两个计数均为 0，042 Asana Math 的纵向计数为 77、横向为 36，分别记为「否」和「是」。

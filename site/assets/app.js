@@ -92,8 +92,6 @@
 
   function licKind(lic) { return licMeta(lic)[1]; }
 
-  var MATH_LABEL = { "是": "数学字体", "否": "正文", "仅 ssty": "仅 ssty" };
-
   function tags(values, max, filterKey) {
     var shown = values.slice(0, max);
     var html = shown.map(function (v) {
@@ -175,7 +173,6 @@
       lic: document.getElementById("lic"),
       weights: document.getElementById("weights"),
       ssOnly: document.getElementById("ss-only"),
-      mathOnly: document.getElementById("math-only"),
       more: document.getElementById("more-toggle"),
       morePanel: document.getElementById("filter-more"),
       count: document.getElementById("result-count"),
@@ -204,7 +201,6 @@
       license: "",
       weightMin: "",
       stylesetsOnly: false,
-      mathOnly: false,
       sort: "id-asc",
       shown: PAGE_SIZE
     };
@@ -219,7 +215,8 @@
       var params = new URLSearchParams(location.search);
       if (params.get("q")) state.q = params.get("q");
       if (params.get("format")) state.format = params.get("format");
-      if (params.get("math")) state.math = params.get("math");
+      var math = params.get("math");
+      if (math === "是" || math === "否") state.math = math;
       if (params.get("style")) state.style = new Set(params.get("style").split("|").filter(Boolean));
       if (params.get("script")) state.script = new Set(params.get("script").split("|").filter(Boolean));
       if (params.get("width")) state.width = new Set(params.get("width").split("|").filter(Boolean));
@@ -286,7 +283,6 @@
     els.segMath.innerHTML = segHtml([
       { value: "all", label: "全部", count: STATS.rows },
       { value: "是", label: "是", count: STATS.math["是"] },
-      { value: "仅 ssty", label: "仅 ssty", count: STATS.math["仅 ssty"] },
       { value: "否", label: "否", count: STATS.math["否"] }
     ], state.math);
 
@@ -399,12 +395,6 @@
       update();
     });
 
-    els.mathOnly.addEventListener("click", function () {
-      state.mathOnly = !state.mathOnly;
-      els.mathOnly.setAttribute("aria-pressed", state.mathOnly);
-      update();
-    });
-
     els.reset.addEventListener("click", function () {
       state.q = "";
       state.format = "all";
@@ -416,13 +406,11 @@
       state.license = "";
       state.weightMin = "";
       state.stylesetsOnly = false;
-      state.mathOnly = false;
       state.shown = PAGE_SIZE;
       els.q.value = "";
       els.lic.value = "";
       els.weights.value = "";
       els.ssOnly.setAttribute("aria-pressed", "false");
-      els.mathOnly.setAttribute("aria-pressed", "false");
       els.segFormat.querySelectorAll("button").forEach(function (b) {
         b.setAttribute("aria-pressed", b.getAttribute("data-value") === "all");
       });
@@ -466,7 +454,6 @@
       }
       if (state.format !== "all" && row.format !== state.format) return false;
       if (state.math !== "all" && row.math !== state.math) return false;
-      if (state.mathOnly && row.math === "否") return false;
       if (state.style.size && !state.style.has(row.style)) return false;
       if (state.script.size) {
         var hit = row.scripts.some(function (s) { return state.script.has(s); });
@@ -522,7 +509,6 @@
       if (state.q) add("q", "搜索", state.q);
       if (state.format !== "all") add("format", "格式", state.format);
       if (state.math !== "all") add("math", "数学", state.math);
-      if (state.mathOnly) add("mathOnly", "条件", "只看数学字体");
       state.style.forEach(function (v) { add("style", "风格", v); });
       state.script.forEach(function (v) { add("script", "文字", v); });
       state.width.forEach(function (v) { add("width", "字宽", v); });
@@ -542,8 +528,6 @@
       } else if (key === "math") {
         state.math = "all";
         els.segMath.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-value") === "all"); });
-      } else if (key === "mathOnly") {
-        state.mathOnly = false; els.mathOnly.setAttribute("aria-pressed", "false");
       } else if (key === "style" || key === "script" || key === "width" || key === "cjk") {
         state[key].delete(value);
         var box = key === "style" ? els.chipsStyle : key === "script" ? els.chipsScript : key === "width" ? els.chipsWidth : els.chipsCjk;
@@ -790,7 +774,7 @@
     document.getElementById("entry-no").innerHTML =
       "No. " + row.key + '<span class="dot"></span>' + esc(row.format) +
       '<span class="dot"></span>' + esc(row.outlines.join(" / ")) +
-      '<span class="dot"></span>' + (row.math === "否" ? "正文" : MATH_LABEL[row.math] || row.math);
+      '<span class="dot"></span>' + (row.math === "是" ? "数学字体" : "非数学字体");
     document.getElementById("entry-title").textContent = row.family;
 
     var subParts = [];
@@ -818,7 +802,7 @@
     overview += kv("文字系统", row.scripts.map(function (s) { return '<span class="tag">' + esc(s) + "</span>"; }).join(" "));
     overview += kv("字宽模式", esc(row.width));
     overview += kv("字重", "<b>" + row.weightCount + "</b> 档 · " + esc(row.weights.join(", ")));
-    overview += kv("数学字体", row.math === "否" ? "否" : '<span class="badge math">' + esc(row.math) + "</span>");
+    overview += kv("数学字体", row.math === "是" ? '<span class="badge math">是</span>' : "否");
     overview += kv("CJK 分类", row.cjk.length ? row.cjk.map(function (c) { return '<span class="tag">' + esc(c) + "</span>"; }).join(" ") : "—");
     info.factsOverview.innerHTML = overview;
 

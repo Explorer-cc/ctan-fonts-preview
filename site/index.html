@@ -111,7 +111,6 @@
         <span class="filter-label" style="flex:0 0 auto">字重</span>
         <div class="select"><select id="weights"></select></div>
         <button class="chip" id="ss-only" aria-pressed="false">含样式集 ssNN</button>
-        <button class="chip" id="math-only" aria-pressed="false">只看数学字体</button>
       </div>
     </div>
 
@@ -161,7 +160,7 @@
       </div>
       <div class="note">
         <h3>数学字体</h3>
-        <p>以该 face 自己的 MATH 表为准：可伸展字形计数均大于 0 才算；只带 MATH 常量的正文 face 记为「否」。</p>
+        <p>至少有一个成员的 OpenType MATH 表有效，且纵向、横向可伸展字形数都大于 0，才算数学字体。</p>
       </div>
       <div class="note">
         <h3>文字系统</h3>

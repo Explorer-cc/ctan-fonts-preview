@@ -139,6 +139,8 @@ def build_records(specimen_dir: Path = SPECIMEN_DIR) -> tuple[list[dict], dict]:
         for row in reader:
             number = int(row["序号"])
             key = f"{number:03d}"
+            if row["是否数学字体"] not in ("是", "否"):
+                raise ValueError(f"条目 {key} 的「是否数学字体」只能填「是」或「否」")
             pdf = specs.get(key)
             sizes: list[list[float]] = []
             pages = 0

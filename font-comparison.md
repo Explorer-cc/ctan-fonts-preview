@@ -11,7 +11,7 @@
 
 `公开来源` 列合并原来的 TL/TL-contrib、CTAN 链接、Catalogue 链接：按 TL/TL-contrib → CTAN → Catalogue 顺序列出该条目的公开网址，多个链接用 `, ` 分隔，重复链接去重；没有对应记录就留空。发行库链接指向滚动仓库，不是历史版本快照。Catalogue 不做整批继承，每行最多保留 1 个与资源包或字体族直接相关的条目；无法确认直接对应时留空。
 
-`是否数学字体` 按当前行的字体族与格式逐 face 判定，取值为 `是`（48）、`否`（795）、`仅 ssty`（8），无空值：`是` 表示该 face 的 MATH 表 `VertGlyphCount`、`HorizGlyphCount` 均大于 0；`仅 ssty` 表示只能提供 GSUB 上下标替换、没有可用的 MATH 伸展数据；`否` 表示有非数学用途的证据。原相邻的 `数学用途判据` 列（逐 face 证据文字）已于 2026-12-08 删除，快照曾存于 `archive/legacy-20261208-mathjudge/`，该归档已于 2026-12-09 删除。详见[分格式判定规范](classification.md#三数学用途)。
+`是否数学字体` 按当前行的字体族和格式逐成员判定。至少一个成员具有有效的 OpenType `MATH` 表，且其 `VertGlyphCount` 和 `HorizGlyphCount` 均大于 0，才记为「是」。只有上下标替代字形或数学符号不算。详见[数学用途判据](classification.md#三数学用途)。
 
 分类结果直接写在同一张清单。逐维度的读取证据不再占用主表列，原按“序号”存在 `archive/legacy-20261205/font_evidence-20261205.jsonl`，该归档已于 2026-12-09 删除，无法再追溯到具体成员文件和实际测量范围；同一行多个成员取特性并集，全部成员都没有特性时留空。「支持的OpenType特性」与「样式集」两列只针对可核实的 OpenType 成员，不把 `salt`、字符变体或可变轴当作样式集。生成与五遍串行审核原用 `scripts/build_font_families_list.py`，该脚本及其旧格式分支已随归档删除；当前清单按数据列手工维护，不再整表重建。
 
